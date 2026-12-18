@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IMPROVE CLASS — Kunci Jawaban Modul SQL (Latihan 3–11)</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* Syntax highlighting sederhana untuk SQL */
+    .sql-kw { color: #9333ea; font-weight: 600; }
+    .dark .sql-kw { color: #c084fc; }
+    .sql-fn { color: #0284c7; font-weight: 600; }
+    .dark .sql-fn { color: #38bdf8; }
+    .sql-str { color: #16a34a; }
+    .dark .sql-str { color: #4ade80; }
+    .sql-num { color: #ea580c; }
+    .dark .sql-num { color: #fb923c; }
+    .sql-com { color: #64748b; font-style: italic; }
+    .dark .sql-com { color: #94a3b8; }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white px-4 py-3 text-sm font-medium shadow-xl transition-all duration-300">
+    <svg class="w-5 h-5 text-emerald-400 dark:text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-msg">SQL berhasil disalin!</span>
+  </div>
+
+  <!-- Mobile Drawer Overlay -->
+  <div id="drawer-overlay" onclick="toggleSidebar(false)" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden lg:hidden"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Mobile Menu Button -->
+        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Buka menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center font-extrabold text-sm shadow-md shrink-0">IC</div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white truncate">IMPROVE CLASS</h1>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Kunci Jawaban Modul SQL • Made by Sujato Andika Nanda</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="downloadAllSQL()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          <span class="hidden sm:inline">Unduh Semua .sql</span>
+          <span class="sm:hidden">.sql</span>
+        </button>
+        <button onclick="toggleTheme()" id="theme-btn" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition" aria-label="Ganti tema">
+          <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex gap-6 relative">
+    <!-- Sidebar Navigation (Sticky Desktop / Drawer Mobile) -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 transform -translate-x-full lg:translate-x-0 lg:static lg:z-0 lg:w-64 shrink-0 bg-white dark:bg-slate-900 lg:bg-transparent lg:dark:bg-transparent border-r lg:border-r-0 border-slate-200 dark:border-slate-800 p-4 lg:p-0 transition-transform duration-200 ease-in-out overflow-y-auto lg:sticky lg:top-22 lg:max-h-[calc(100vh-6rem)]">
+      <div class="flex items-center justify-between lg:hidden mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
+        <span class="font-bold text-slate-900 dark:text-white">Daftar Bab & Latihan</span>
+        <button onclick="toggleSidebar(false)" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 shadow-xs">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-2.5 mb-2">Navigasi Latihan</div>
+        <nav id="sidebar-nav" class="space-y-1 text-sm"></nav>
+      </div>
+
+      <div class="mt-4 rounded-2xl bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-950/50 dark:to-purple-950/40 border border-indigo-100 dark:border-indigo-900/50 p-4 text-xs text-slate-600 dark:text-slate-300 space-y-2">
+        <p class="font-bold text-indigo-700 dark:text-indigo-300">Mode Offline Ready</p>
+        <p>Semua kunci jawaban Latihan 3 s.d. 11 disusun <strong>strict</strong> sesuai bab materi di foto modul tanpa keluar dari konsep yang ditentukan.</p>
+        <p class="pt-1 font-semibold text-slate-700 dark:text-slate-200">Made by Sujato Andika Nanda</p>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 space-y-6">
+      <!-- Hero Banner -->
+      <section class="rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 p-6 sm:p-8 text-white shadow-lg">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div class="space-y-2">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur-xs text-xs font-semibold">Modul Basis Data Relasional • SQL Server / T-SQL</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Rangkuman & Kunci Jawaban Lengkap</h2>
+            <p class="text-sm sm:text-base text-indigo-100 max-w-2xl">Dari <strong>Latihan 3 (DML)</strong> hingga <strong>Latihan 11 (Subquery & VIEW)</strong>, lengkap dengan kode siap salin, analisis teori, dan Diagram Venn interaktif.</p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-2 gap-2 shrink-0 text-center">
+            <div class="rounded-xl bg-white/15 backdrop-blur-xs px-4 py-3">
+              <div id="stat-bab" class="text-2xl font-extrabold">9</div>
+              <div class="text-[11px] text-indigo-100">Bab / Latihan</div>
+            </div>
+            <div class="rounded-xl bg-white/15 backdrop-blur-xs px-4 py-3">
+              <div id="stat-soal" class="text-2xl font-extrabold">0</div>
+              <div class="text-[11px] text-indigo-100">Total Soal</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Search & Filter Bar -->
+      <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <svg class="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <input id="search-input" type="text" oninput="renderContent()" placeholder="Cari soal, kata kunci SQL (contoh: INNER JOIN, HAVING, CASE, A0006)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+        </div>
+        <select id="chapter-filter" onchange="renderContent()" class="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="all">Semua Bab / Latihan</option>
+        </select>
+      </section>
+
+      <!-- Interactive Venn Diagram Card (ditampilkan di Latihan 10 atau saat filter all) -->
+      <section id="content-container" class="space-y-8"></section>
+
+      <!-- Footer -->
+      <footer class="mt-10 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 text-center space-y-1 text-sm text-slate-500 dark:text-slate-400">
+        <p class="font-bold text-slate-800 dark:text-white">IMPROVE CLASS — Kunci Jawaban Modul SQL (Latihan 3–11)</p>
+        <p>Made by <span class="font-semibold text-indigo-600 dark:text-indigo-400">Sujato Andika Nanda</span> • Disusun strict sesuai materi dan data di foto modul.</p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA LENGKAP MODUL & KUNCI JAWABAN (STRICT SESUAI BAB & FOTO MODUL)
+    // =========================================================================
+    const CHAPTERS = [
+      {
+        id: 'latihan-3',
+        badge: 'Latihan 3',
+        title: 'DML: INSERT, UPDATE, ROLLBACK, DELETE',
+        summary: 'Manipulasi data pada tabel Pegawai menggunakan perintah INSERT, UPDATE dalam transaksi dengan ROLLBACK, serta DELETE sesuai kondisi.',
+        items: [
+          {
+            no: '1',
+            tag: 'DML • INSERT',
+            q: 'Tambahkan record baru (A0006 – A0020) ke tabel Pegawai dengan perintah INSERT sesuai kolom: Nip, Nama, Alamat, Kota, Pria, No_Telepon, Jabatan, Departemen, Gol, Tgl_Lahir, Status, Pendidikan, Tgl_Masuk, Menikah, Anak, Gaji_Pokok.',
+            sql: `INSERT INTO Pegawai (
+    Nip, Nama, Alamat, Kota, Pria, No_Telepon, Jabatan, Departemen,
+    Gol, Tgl_Lahir, Status, Pendidikan, Tgl_Masuk, Menikah, Anak, Gaji_Pokok
+) VALUES
+('A0006', 'Una Marlina',    'Jl. Gatot Subroto 7', 'Medan',         0, '82345678904', 'manajer',  'Produksi',     3, '1985-12-11', 'Tetap',     'S1',  '2012-07-20', 1, 2, 8200000),
+('A0007', 'Fajar Nugroho',  'Jl. Imam Bonjol 4',   'Sibolga',       1, '81567890124', 'staf',     'Administrasi', 2, '1992-02-28', 'Kontrak',   'SMA', '2021-08-10', 0, 0, 4900000),
+('A0008', 'Maya Sari',      'Jl. Pemuda 9',        'Langsa',        0, '82456789015', 'salesman', 'Marketing',    1, '1997-06-14', 'Magang',    'SMA', '2024-01-11', 0, 0, 2800000),
+('A0009', 'Eko Prasetyo',   'Jl. Veteran 6',       'Tebing Tinggi', 1, '81678901235', 'staf',     'Akunting',     2, '1991-08-09', 'Probation', 'SMA', '2025-03-03', 1, 0, 3100000),
+('A0010', 'Tika Putri',     'Jl. Sudirman 11',     'Siantar',       0, '82567890128', 'manajer',  'Marketing',    3, '1988-01-25', 'Tetap',     'S1',  '2015-09-12', 1, 1, 7900000),
+('A0011', 'Agus Setiawan',  'Jl. Merdeka 3',       'Sibolga',       1, '81789012346', 'staf',     'Produksi',     2, '1994-05-19', 'Kontrak',   'D3',  '2023-06-01', 0, 0, 4700000),
+('A0012', 'Rina Kusuma',    'Jl. Diponegoro 2',    'Medan',         0, '82678901237', 'staf',     'Akunting',     1, '1996-10-07', 'Magang',    'SMA', '2025-01-15', 0, 0, 2500000),
+('A0013', 'Hendra Gunawan', 'Jl. Ahmad Yani 9',    'Langsa',        1, '81890123457', 'salesman', 'Marketing',    1, '1998-12-03', 'Magang',    'SMA', '2025-03-01', 0, 0, 2700000),
+('A0014', 'Winda Astuti',   'Jl. Kartini 5',       'Tebing Tinggi', 0, '82789012348', 'manajer',  'Administrasi', 3, '1987-03-10', 'Tetap',     'S1',  '2014-11-20', 1, 2, 8000000),
+('A0015', 'Doni Irwanto',   'Jl. Pemuda 14',       'Siantar',       1, '81901234568', 'staf',     'Produksi',     2, '1993-07-21', 'Kontrak',   'SMA', '2022-10-05', 1, 1, 5000000),
+('A0016', 'Yuni Fitri',     'Jl. Imam Bonjol 8',   'Sibolga',       0, '82890123459', 'staf',     'Akunting',     2, '1990-09-16', 'Tetap',     'S1',  '2019-04-08', 1, 1, 5600000),
+('A0017', 'Arief Budiman',  'Jl. Veteran 3',       'Medan',         1, '81012345679', 'salesman', 'Marketing',    1, '1999-02-11', 'Probation', 'SMA', '2025-02-17', 0, 0, 2600000),
+('A0018', 'Dian Permata',   'Jl. Gatot Subroto 6', 'Langsa',        0, '82901234560', 'manajer',  'Produksi',     3, '1986-11-05', 'Tetap',     'S1',  '2013-08-22', 1, 3, 8300000),
+('A0019', 'Rizky Pratama',  'Jl. Sudirman 7',      'Tebing Tinggi', 1, '81123456780', 'staf',     'Administrasi', 1, '1997-04-29', 'Magang',    'SMA', '2024-12-01', 0, 0, 2900000),
+('A0020', 'Nina Sari',      'Jl. Merdeka 18',      'Siantar',       0, '82012345671', 'salesman', 'Marketing',    1, '2000-08-13', 'Magang',    'SMA', '2025-03-10', 0, 0, 2550000);`,
+            note: 'Sesuaikan beberapa digit No_Telepon / Tgl_Lahir / Tgl_Masuk jika resolusi cetakan modul berbeda.'
+          },
+          {
+            no: '2',
+            tag: 'DML • UPDATE & ROLLBACK',
+            q: "Pergunakan perintah UPDATE untuk menaikkan gaji pegawai dengan id_pegawai = 'A0002' sebesar 10%. Kembalikan data ke kondisi semula menggunakan ROLLBACK.",
+            sql: `BEGIN TRAN; -- Di MySQL/PostgreSQL gunakan: START TRANSACTION; / BEGIN;
+
+UPDATE Pegawai
+SET Gaji_Pokok = Gaji_Pokok * 1.10
+WHERE id_pegawai = 'A0002';
+
+-- Cek hasil sementara sebelum rollback:
+-- SELECT id_pegawai, Nama, Gaji_Pokok FROM Pegawai WHERE id_pegawai = 'A0002';
+
+ROLLBACK;`,
+            note: 'ROLLBACK membatalkan seluruh perubahan di dalam transaksi yang belum di-COMMIT.'
+          },
+          {
+            no: '3',
+            tag: 'DML • DELETE',
+            q: "Hapus pegawai dengan id_pegawai = 'A0005'.",
+            sql: `DELETE FROM Pegawai
+WHERE id_pegawai = 'A0005';`
+          },
+          {
+            no: '4',
+            tag: 'DML • DELETE',
+            q: "Hapus semua pegawai yang berstatus 'Magang' dan tanggal_masuk sebelum '2025-01-01'.",
+            sql: `DELETE FROM Pegawai
+WHERE status_karyawan = 'Magang'
+  AND tanggal_masuk < '2025-01-01';`
+          }
+        ]
+      },
+      {
+        id: 'latihan-4',
+        badge: 'Latihan 4',
+        title: 'SELECT, WHERE, dan ORDER BY',
+        summary: 'Query dasar untuk menampilkan dan menyaring data menggunakan operator perbandingan, BETWEEN, LIKE, IN, AND/OR/NOT, serta ORDER BY.',
+        items: [
+          { no: '1', tag: 'SELECT • WHERE', q: 'Tampilkan nama dan gaji pokok semua pegawai yang berjenis kelamin laki-laki.', sql: `SELECT nama, gaji_pokok\nFROM pegawai\nWHERE jenis_kelamin = 1;` },
+          { no: '2', tag: 'SELECT • WHERE', q: "Tampilkan id_pegawai, nama, dan jabatan pegawai yang bukan berstatus 'Tetap'.", sql: `SELECT id_pegawai, nama, jabatan\nFROM pegawai\nWHERE status_karyawan <> 'Tetap';` },
+          { no: '3', tag: 'SELECT • WHERE', q: "Tampilkan semua data pegawai yang bekerja di departemen 'Marketing'.", sql: `SELECT *\nFROM pegawai\nWHERE departemen = 'Marketing';` },
+          { no: '4', tag: 'WHERE • LIKE', q: "Tampilkan nama dan no_telepon pegawai yang namanya diawali huruf 'A'.", sql: `SELECT nama, no_telepon\nFROM pegawai\nWHERE nama LIKE 'A%';` },
+          { no: '5', tag: 'WHERE • LIKE', q: "Tampilkan nama dan kota pegawai yang kotanya mengandung huruf 'an'.", sql: `SELECT nama, kota\nFROM pegawai\nWHERE kota LIKE '%an%';` },
+          { no: '6', tag: 'WHERE • LIKE', q: "Tampilkan nama dan no_telepon pegawai yang nomor HP-nya diawali '0812'.", sql: `SELECT nama, no_telepon\nFROM pegawai\nWHERE no_telepon LIKE '0812%';` },
+          { no: '7', tag: 'WHERE • BETWEEN', q: 'Tampilkan nama, jabatan, dan gaji_pokok pegawai yang gajinya antara 5 – 8 juta.', sql: `SELECT nama, jabatan, gaji_pokok\nFROM pegawai\nWHERE gaji_pokok BETWEEN 5000000 AND 8000000;` },
+          { no: '8', tag: 'WHERE • BETWEEN', q: 'Tampilkan nama dan tanggal_lahir pegawai yang lahir antara tahun 1990 – 1995.', sql: `SELECT nama, tanggal_lahir\nFROM pegawai\nWHERE YEAR(tanggal_lahir) BETWEEN 1990 AND 1995;` },
+          { no: '9', tag: 'WHERE • BETWEEN', q: 'Tampilkan id_pegawai dan tanggal_masuk pegawai yang masuk kerja antara 1 Jan 2020 dan 31 Des 2022.', sql: `SELECT id_pegawai, tanggal_masuk\nFROM pegawai\nWHERE tanggal_masuk BETWEEN '2020-01-01' AND '2022-12-31';` },
+          { no: '10', tag: 'WHERE • IN', q: "Tampilkan nama, kota, dan gaji_pokok pegawai perempuan (jenis_kelamin = 0) yang bekerja di kota 'Medan' atau 'Siantar'.", sql: `SELECT nama, kota, gaji_pokok\nFROM pegawai\nWHERE jenis_kelamin = 0\n  AND kota IN ('Medan', 'Siantar');` },
+          {
+            no: '11',
+            tag: 'Analisis • BETWEEN',
+            q: 'Bandingkan: WHERE gaji_pokok BETWEEN 4000000 AND 6000000 vs WHERE gaji_pokok >= 4000000 AND gaji_pokok <= 6000000. Apakah hasilnya sama? Jelaskan kelebihan BETWEEN.',
+            sql: `-- Kueri 1\nSELECT nama FROM pegawai WHERE gaji_pokok BETWEEN 4000000 AND 6000000;\n\n-- Kueri 2\nSELECT nama FROM pegawai WHERE gaji_pokok >= 4000000 AND gaji_pokok <= 6000000;`,
+            note: 'Ya, hasilnya sama persis karena BETWEEN bersifat inklusif (>= batas bawah DAN <= batas atas). Kelebihannya: sintaks lebih ringkas, mudah dibaca, dan mengurangi risiko salah ketik operator perbandingan.'
+          },
+          { no: '12', tag: 'WHERE • Rentang', q: 'Tampilkan nama, tanggal_masuk, dan status_karyawan semua pegawai yang masuk kerja pada tahun 2025.', sql: `SELECT nama, tanggal_masuk, status_karyawan\nFROM pegawai\nWHERE tanggal_masuk BETWEEN '2025-01-01' AND '2025-12-31';` },
+          { no: '13', tag: 'WHERE • AND', q: 'Tampilkan nama, tanggal_lahir, dan menikah pegawai yang belum menikah (menikah = 0) dan lahir setelah 1 Januari 1995.', sql: `SELECT nama, tanggal_lahir, menikah\nFROM pegawai\nWHERE menikah = 0\n  AND tanggal_lahir > '1995-01-01';` },
+          { no: '14', tag: 'WHERE • ORDER BY', q: "Tampilkan nama, golongan, dan jabatan pegawai yang golongannya 1 atau 2, status bukan 'Tetap', urutkan berdasarkan golongan secara menaik.", sql: `SELECT nama, golongan, jabatan\nFROM pegawai\nWHERE golongan IN (1, 2)\n  AND status_karyawan <> 'Tetap'\nORDER BY golongan ASC;` },
+          { no: '15', tag: 'WHERE • Logika', q: "Tampilkan nama, departemen, dan jabatan pegawai yang bekerja di 'Marketing' atau 'Produksi', bukan berjabatan 'Salesman', dan bukan berstatus 'Magang'.", sql: `SELECT nama, departemen, jabatan\nFROM pegawai\nWHERE departemen IN ('Marketing', 'Produksi')\n  AND jabatan <> 'Salesman'\n  AND status_karyawan <> 'Magang';` }
+        ]
+      },
+      {
+        id: 'latihan-5',
+        badge: 'Latihan 5',
+        title: 'Karakter Wildcard & LIKE (SQL Server)',
+        summary: 'Pencocokan pola string menggunakan wildcard %, _, [], dan [^] sesuai Bab 5 (SQL Server).',
+        items: [
+          { no: '1', tag: 'Wildcard • %', q: "Tampilkan nama semua pegawai yang namanya diawali huruf 'A'.", sql: `SELECT nama FROM pegawai WHERE nama LIKE 'A%';` },
+          { no: '2', tag: 'Wildcard • %', q: "Tampilkan nama dan kota pegawai yang kotanya diakhiri huruf 'a'.", sql: `SELECT nama, kota FROM pegawai WHERE kota LIKE '%a';` },
+          { no: '3', tag: 'Wildcard • _ & %', q: "Tampilkan nama pegawai yang mengandung huruf 'u' di tengah namanya.", sql: `SELECT nama FROM pegawai WHERE nama LIKE '_%u%_';` },
+          { no: '4', tag: 'Wildcard • _', q: 'Tampilkan nama pegawai yang terdiri dari tepat 4 huruf.', sql: `SELECT nama FROM pegawai WHERE nama LIKE '____';` },
+          { no: '5', tag: 'Wildcard • _', q: "Tampilkan id_pegawai dan nama pegawai yang namanya terdiri dari 5 huruf dan diawali 'R'.", sql: `SELECT id_pegawai, nama FROM pegawai WHERE nama LIKE 'R____';` },
+          { no: '6', tag: 'Wildcard • _', q: "Tampilkan no_telepon pegawai yang diawali '081' dan memiliki total 12 digit.", sql: `SELECT no_telepon FROM pegawai WHERE no_telepon LIKE '081_________';` },
+          { no: '7', tag: 'Wildcard • _ & %', q: "Tampilkan nama pegawai yang diawali 'S', diakhiri 'a', dan memiliki minimal 5 huruf.", sql: `SELECT nama FROM pegawai WHERE nama LIKE 'S___%a';` },
+          { no: '8', tag: 'Wildcard • _', q: "Tampilkan nama pegawai yang memiliki pola '_i' (huruf ke-4 adalah 'i', total 6 huruf).", sql: `SELECT nama FROM pegawai WHERE nama LIKE '___i__';` },
+          { no: '9', tag: 'Wildcard • []', q: 'Tampilkan nama pegawai yang diawali huruf vokal (A, I, U, E, O).', sql: `SELECT nama FROM pegawai WHERE nama LIKE '[AEIOUaeiou]%';` },
+          { no: '10', tag: 'Wildcard • []', q: "Tampilkan id_pegawai yang diawali 'A0' dan diikuti oleh angka antara 1 sampai 5 (hanya digit ke-4 yang 1–5).", sql: `SELECT id_pegawai FROM pegawai WHERE id_pegawai LIKE 'A0_[1-5]';` },
+          { no: '11', tag: 'Wildcard • []', q: 'Tampilkan no_telepon yang digit ke-4 adalah angka genap (0, 2, 4, 6, 8).', sql: `SELECT no_telepon FROM pegawai WHERE no_telepon LIKE '08_[02468]%';` },
+          { no: '12', tag: 'Wildcard • NOT LIKE', q: "Tampilkan nama pegawai yang tidak diawali huruf 'A', 'B', atau 'C'.", sql: `SELECT nama FROM pegawai WHERE nama NOT LIKE '[ABCabc]%';` },
+          { no: '13', tag: 'Wildcard • [^]', q: "Tampilkan kota pegawai yang tidak diawali huruf 'M' atau 'S'.", sql: `SELECT kota FROM pegawai WHERE kota LIKE '[^MSms]%';` },
+          {
+            no: '14',
+            tag: 'Analisis • Indeks',
+            q: "Bandingkan SELECT nama FROM pegawai WHERE nama LIKE 'A%' vs LIKE '%A'. Manakah yang lebih cepat jika kolom nama diindeks? Jelaskan mengapa.",
+            sql: `-- a) Lebih cepat (Index Seek / Range Scan)\nSELECT nama FROM pegawai WHERE nama LIKE 'A%';\n\n-- b) Lebih lambat (Index Scan / Full Table Scan)\nSELECT nama FROM pegawai WHERE nama LIKE '%A';`,
+            note: "LIKE 'A%' lebih cepat karena karakter awal diketahui sehingga indeks B-Tree dapat langsung melompat ke rentang huruf 'A'. Sedangkan LIKE '%A' memiliki wildcard di depan sehingga mesin database harus memindai seluruh baris."
+          },
+          { no: '15', tag: 'Wildcard • Validasi', q: "Tampilkan semua pegawai yang nomor HP-nya valid: diawali '08', total 12 digit, dan digit ke-3 adalah angka antara 1–9 (tidak boleh 0).", sql: `SELECT *\nFROM pegawai\nWHERE no_telepon LIKE '08[1-9]_________';` }
+        ]
+      },
+      {
+        id: 'latihan-6',
+        badge: 'Latihan 6',
+        title: 'Fungsi Agregat & DISTINCT',
+        summary: 'Perhitungan ringkasan data menggunakan COUNT, SUM, AVG, MIN, MAX, dan DISTINCT (asumsi tahun sekarang = 2026).',
+        items: [
+          { no: '1', tag: 'Agregat • COUNT', q: 'Hitung jumlah total pegawai di perusahaan.', sql: `SELECT COUNT(*) AS jumlah_pegawai FROM pegawai;` },
+          { no: '2', tag: 'Agregat • COUNT', q: 'Hitung jumlah pegawai yang berjenis kelamin laki-laki.', sql: `SELECT COUNT(*) AS jumlah_laki_laki FROM pegawai WHERE jenis_kelamin = 1;` },
+          { no: '3', tag: 'Agregat • COUNT', q: "Hitung jumlah pegawai yang berstatus 'Tetap'.", sql: `SELECT COUNT(*) AS jumlah_tetap FROM pegawai WHERE status_karyawan = 'Tetap';` },
+          { no: '4', tag: 'Agregat • COUNT', q: 'Hitung jumlah pegawai yang belum menikah.', sql: `SELECT COUNT(*) AS jumlah_belum_menikah FROM pegawai WHERE menikah = 0;` },
+          { no: '5', tag: 'COUNT • DISTINCT', q: 'Hitung jumlah kota unik tempat pegawai tinggal.', sql: `SELECT COUNT(DISTINCT kota) AS jumlah_kota_unik FROM pegawai;` },
+          { no: '6', tag: 'Agregat • SUM', q: 'Hitung total seluruh gaji pokok yang dibayarkan perusahaan per bulan.', sql: `SELECT SUM(gaji_pokok) AS total_gaji_pokok FROM pegawai;` },
+          { no: '7', tag: 'Agregat • SUM', q: "Hitung total gaji pokok untuk departemen 'Marketing' saja.", sql: `SELECT SUM(gaji_pokok) AS total_gaji_marketing FROM pegawai WHERE departemen = 'Marketing';` },
+          { no: '8', tag: 'Agregat • SUM', q: "Hitung total gaji pegawai yang berpendidikan 'S1'.", sql: `SELECT SUM(gaji_pokok) AS total_gaji_s1 FROM pegawai WHERE pendidikan_terakhir = 'S1';` },
+          { no: '9', tag: 'Agregat • SUM', q: "Hitung total gaji pegawai perempuan yang bekerja di 'Produksi'.", sql: `SELECT SUM(gaji_pokok) AS total_gaji_perempuan_produksi\nFROM pegawai\nWHERE jenis_kelamin = 0 AND departemen = 'Produksi';` },
+          { no: '10', tag: 'Agregat • SUM', q: 'Hitung jumlah tahun kerja total seluruh pegawai (asumsikan sekarang tahun 2026).', sql: `SELECT SUM(2026 - YEAR(tanggal_masuk)) AS total_tahun_kerja FROM pegawai;` },
+          { no: '11', tag: 'Agregat • AVG', q: 'Hitung rata-rata gaji pokok seluruh pegawai.', sql: `SELECT AVG(gaji_pokok) AS rata_rata_gaji FROM pegawai;` },
+          { no: '12', tag: 'Agregat • AVG', q: 'Hitung rata-rata usia pegawai (dalam tahun, per 2026).', sql: `SELECT AVG(2026 - YEAR(tanggal_lahir)) AS rata_rata_usia FROM pegawai;` },
+          { no: '13', tag: 'Agregat • AVG', q: "Hitung rata-rata gaji pegawai berstatus 'Kontrak'.", sql: `SELECT AVG(gaji_pokok) AS rata_rata_gaji_kontrak FROM pegawai WHERE status_karyawan = 'Kontrak';` },
+          { no: '14', tag: 'Agregat • AVG', q: "Hitung rata-rata golongan pegawai di departemen 'Administrasi'.", sql: `SELECT AVG(golongan) AS rata_rata_golongan_admin FROM pegawai WHERE departemen = 'Administrasi';` },
+          { no: '15', tag: 'Agregat • AVG', q: "Hitung rata-rata lama bekerja (dalam tahun) untuk pegawai 'Tetap' (per 2026).", sql: `SELECT AVG(2026 - YEAR(tanggal_masuk)) AS rata_rata_masa_kerja_tetap\nFROM pegawai\nWHERE status_karyawan = 'Tetap';` },
+          { no: '16', tag: 'Agregat • MIN', q: 'Siapa pegawai tertua? Tampilkan nama dan tanggal lahirnya.', sql: `SELECT nama, tanggal_lahir\nFROM pegawai\nWHERE tanggal_lahir = (SELECT MIN(tanggal_lahir) FROM pegawai);` },
+          { no: '17', tag: 'Agregat • MIN/MAX', q: 'Berapa gaji terendah dan gaji tertinggi di perusahaan?', sql: `SELECT MIN(gaji_pokok) AS gaji_terendah, MAX(gaji_pokok) AS gaji_tertinggi FROM pegawai;` },
+          { no: '18', tag: 'Agregat • MIN', q: 'Kapan pegawai pertama kali masuk ke perusahaan?', sql: `SELECT MIN(tanggal_masuk) AS pertama_kali_masuk FROM pegawai;` },
+          { no: '19', tag: 'Agregat • MAX', q: 'Siapa pegawai termuda yang sudah menikah? Tampilkan namanya.', sql: `SELECT nama\nFROM pegawai\nWHERE menikah = 1\n  AND tanggal_lahir = (SELECT MAX(tanggal_lahir) FROM pegawai WHERE menikah = 1);` },
+          { no: '20', tag: 'Laporan Ringkas', q: 'Buat laporan ringkas dalam satu kueri dengan alias: jumlah_pegawai, rata_rata_gaji, gaji_max, gaji_min.', sql: `SELECT\n    COUNT(*) AS jumlah_pegawai,\n    AVG(gaji_pokok) AS rata_rata_gaji,\n    MAX(gaji_pokok) AS gaji_max,\n    MIN(gaji_pokok) AS gaji_min\nFROM pegawai;` },
+          { no: '21', tag: 'COUNT • DISTINCT', q: 'Hitung jumlah kota berbeda tempat perusahaan memiliki pegawai.', sql: `SELECT COUNT(DISTINCT kota) AS jumlah_kota_berbeda FROM pegawai;` },
+          { no: '22', tag: 'DISTINCT • Kombinasi', q: 'Hitung jumlah kombinasi unik antara departemen dan jabatan yang ada di perusahaan.', sql: `SELECT COUNT(*) AS jumlah_kombinasi_unik\nFROM (SELECT DISTINCT departemen, jabatan FROM pegawai) AS t;` },
+          { no: '23', tag: 'SUM • DISTINCT', q: 'Hitung total gaji pokok unik yang diberikan perusahaan.', sql: `SELECT SUM(DISTINCT gaji_pokok) AS total_gaji_unik FROM pegawai;` }
+        ]
+      },
+      {
+        id: 'latihan-7',
+        badge: 'Latihan 7',
+        title: 'GROUP BY, HAVING, dan Analisis',
+        summary: 'Pengelompokan data baris menjadi ringkasan kategori dengan GROUP BY dan penyaringan hasil kelompok dengan HAVING.',
+        items: [
+          { no: '1', tag: 'GROUP BY', q: 'Tampilkan jumlah pegawai per departemen.', sql: `SELECT departemen, COUNT(*) AS jumlah_pegawai\nFROM pegawai\nGROUP BY departemen;` },
+          { no: '2', tag: 'GROUP BY', q: 'Hitung rata-rata gaji pokok per jabatan.', sql: `SELECT jabatan, AVG(gaji_pokok) AS rata_rata_gaji\nFROM pegawai\nGROUP BY jabatan;` },
+          { no: '3', tag: 'GROUP BY', q: 'Tampilkan total gaji yang dikeluarkan per status karyawan.', sql: `SELECT status_karyawan, SUM(gaji_pokok) AS total_gaji\nFROM pegawai\nGROUP BY status_karyawan;` },
+          { no: '4', tag: 'GROUP BY', q: 'Tampilkan rata-rata gaji berdasarkan departemen dan jenis kelamin.', sql: `SELECT departemen, jenis_kelamin, AVG(gaji_pokok) AS rata_rata_gaji\nFROM pegawai\nGROUP BY departemen, jenis_kelamin;` },
+          { no: '5', tag: 'GROUP BY', q: 'Hitung jumlah pegawai berdasarkan pendidikan_terakhir dan golongan.', sql: `SELECT pendidikan_terakhir, golongan, COUNT(*) AS jumlah_pegawai\nFROM pegawai\nGROUP BY pendidikan_terakhir, golongan;` },
+          { no: '6', tag: 'GROUP BY', q: 'Tampilkan gaji tertinggi dan terendah per departemen.', sql: `SELECT departemen, MAX(gaji_pokok) AS gaji_max, MIN(gaji_pokok) AS gaji_min\nFROM pegawai\nGROUP BY departemen;` },
+          { no: '7', tag: 'HAVING', q: 'Tampilkan departemen yang memiliki lebih dari 3 pegawai.', sql: `SELECT departemen, COUNT(*) AS jumlah_pegawai\nFROM pegawai\nGROUP BY departemen\nHAVING COUNT(*) > 3;` },
+          { no: '8', tag: 'HAVING', q: 'Tampilkan jabatan dengan rata-rata gaji di atas 6 juta.', sql: `SELECT jabatan, AVG(gaji_pokok) AS rata_rata_gaji\nFROM pegawai\nGROUP BY jabatan\nHAVING AVG(gaji_pokok) > 6000000;` },
+          { no: '9', tag: 'HAVING', q: 'Tampilkan pendidikan_terakhir yang dimiliki oleh kurang dari 2 pegawai.', sql: `SELECT pendidikan_terakhir, COUNT(*) AS jumlah_pegawai\nFROM pegawai\nGROUP BY pendidikan_terakhir\nHAVING COUNT(*) < 2;` },
+          { no: '10', tag: 'HAVING', q: 'Tampilkan departemen yang total gajinya melebihi 25 juta.', sql: `SELECT departemen, SUM(gaji_pokok) AS total_gaji\nFROM pegawai\nGROUP BY departemen\nHAVING SUM(gaji_pokok) > 25000000;` },
+          { no: '11', tag: 'HAVING • Logika', q: "Tampilkan jabatan yang hanya diisi oleh pegawai berstatus 'Tetap'.", sql: `SELECT jabatan\nFROM pegawai\nGROUP BY jabatan\nHAVING COUNT(*) = SUM(CASE WHEN status_karyawan = 'Tetap' THEN 1 ELSE 0 END);` },
+          { no: '12', tag: 'HAVING', q: 'Tampilkan golongan yang rata-rata gajinya lebih tinggi dari rata-rata perusahaan.', sql: `SELECT golongan, AVG(gaji_pokok) AS rata_rata_gaji\nFROM pegawai\nGROUP BY golongan\nHAVING AVG(gaji_pokok) > (SELECT AVG(gaji_pokok) FROM pegawai);` },
+          { no: '13', tag: 'HAVING • Logika', q: "Tampilkan status karyawan yang tidak memiliki pegawai berpendidikan 'SMA'.", sql: `SELECT status_karyawan\nFROM pegawai\nGROUP BY status_karyawan\nHAVING SUM(CASE WHEN pendidikan_terakhir = 'SMA' THEN 1 ELSE 0 END) = 0;` },
+          { no: '14', tag: 'GROUP BY • CASE', q: 'Hitung jumlah pegawai menikah dan belum menikah per departemen (dalam satu kueri).', sql: `SELECT\n    departemen,\n    SUM(CASE WHEN menikah = 1 THEN 1 ELSE 0 END) AS menikah,\n    SUM(CASE WHEN menikah = 0 THEN 1 ELSE 0 END) AS belum_menikah\nFROM pegawai\nGROUP BY departemen;` },
+          {
+            no: '15',
+            tag: 'Analisis • Error',
+            q: 'Jelaskan mengapa kueri berikut salah: SELECT departemen, nama, AVG(gaji_pokok) FROM pegawai GROUP BY departemen;',
+            sql: `-- SALAH:\nSELECT departemen, nama, AVG(gaji_pokok) FROM pegawai GROUP BY departemen;`,
+            note: 'Kolom nama tidak tercantum di klausa GROUP BY dan tidak dibungkus fungsi agregat (seperti MIN/MAX). SQL tidak dapat menentukan nama pegawai mana yang harus ditampilkan untuk setiap grup departemen.'
+          },
+          {
+            no: '16',
+            tag: 'Teori • Konsep',
+            q: 'Bedakan fungsi WHERE dan HAVING dalam konteks pengelompokan.',
+            sql: `-- WHERE menyaring baris SEBELUM GROUP BY\n-- HAVING menyaring kelompok SETELAH GROUP BY`,
+            note: 'WHERE digunakan untuk memfilter baris data individual sebelum pengelompokan/agregasi dilakukan (tidak boleh memakai agregat). HAVING digunakan untuk memfilter hasil kelompok setelah GROUP BY dan agregasi selesai.'
+          },
+          {
+            no: '17',
+            tag: 'Analisis • Kinerja',
+            q: 'Mengapa GROUP BY sering menjadi bottleneck kinerja pada tabel besar?',
+            sql: `-- Pastikan kolom GROUP BY memiliki indeks yang sesuai`,
+            note: 'Karena database harus memindai seluruh baris, lalu melakukan sorting atau membangun hash table besar di memori (atau tempdb/disk jika memori tidak cukup) untuk mengelompokkan nilai.'
+          },
+          {
+            no: '18',
+            tag: 'Analisis • Normalisasi',
+            q: 'Bagaimana normalisasi dapat meningkatkan akurasi hasil GROUP BY?',
+            sql: `-- Nilai kategori konsisten melalui tabel referensi (FK)`,
+            note: 'Normalisasi mencegah inkonsistensi ejaan/redundansi (misalnya "Marketing" vs "Mkt" atau spasi ganda), sehingga GROUP BY tidak memecah satu kategori yang sama menjadi beberapa baris terpisah.'
+          },
+          { no: '19', tag: 'Laporan • HAVING', q: 'Buat laporan: Departemen, Jumlah pegawai, Rata-rata gaji, Persentase pegawai tetap (hanya untuk departemen dengan >= 4 pegawai).', sql: `SELECT\n    departemen,\n    COUNT(*) AS jumlah_pegawai,\n    AVG(gaji_pokok) AS rata_rata_gaji,\n    100.0 * SUM(CASE WHEN status_karyawan = 'Tetap' THEN 1 ELSE 0 END) / COUNT(*) AS persentase_pegawai_tetap\nFROM pegawai\nGROUP BY departemen\nHAVING COUNT(*) >= 4;` },
+          { no: '20', tag: 'GROUP BY • MAX-MIN', q: 'Identifikasi departemen dengan ketimpangan gaji tertinggi (selisih MAX - MIN terbesar).', sql: `SELECT TOP 1\n    departemen,\n    (MAX(gaji_pokok) - MIN(gaji_pokok)) AS selisih_gaji\nFROM pegawai\nGROUP BY departemen\nORDER BY selisih_gaji DESC;` }
+        ]
+      },
+      {
+        id: 'latihan-8',
+        badge: 'Latihan 8',
+        title: 'Logika Bersyarat: CASE WHEN & IN',
+        summary: 'Transformasi nilai mentah menjadi label/kategori bisnis menggunakan ekspresi bersyarat CASE WHEN dan operator IN sesuai Bab 8.',
+        items: [
+          { no: '1', tag: 'CASE WHEN', q: 'Klasifikasi Berdasarkan Pendidikan: buat kolom tingkat_pendidikan (SMA→Menengah, D3→Diploma, S1→Sarjana, S2→Pascasarjana).', sql: `SELECT nama, pendidikan_terakhir,\n    CASE\n        WHEN pendidikan_terakhir = 'SMA' THEN 'Menengah'\n        WHEN pendidikan_terakhir = 'D3'  THEN 'Diploma'\n        WHEN pendidikan_terakhir = 'S1'  THEN 'Sarjana'\n        WHEN pendidikan_terakhir = 'S2'  THEN 'Pascasarjana'\n        ELSE 'Lainnya'\n    END AS tingkat_pendidikan\nFROM pegawai;` },
+          { no: '2', tag: 'CASE • IN', q: "Kelompok Jabatan: buat kolom level_jabatan ('Pimpinan' untuk direktur/manajer, 'Pelaksana' untuk staf/salesman).", sql: `SELECT nama, jabatan,\n    CASE\n        WHEN jabatan IN ('direktur', 'manajer') THEN 'Pimpinan'\n        WHEN jabatan IN ('staf', 'salesman')    THEN 'Pelaksana'\n        ELSE 'Lainnya'\n    END AS level_jabatan\nFROM pegawai;` },
+          { no: '3', tag: 'CASE WHEN', q: "Klasifikasi Status Pernikahan: 'Menikah' jika menikah = 1, 'Belum Menikah' jika menikah = 0.", sql: `SELECT nama, menikah,\n    CASE\n        WHEN menikah = 1 THEN 'Menikah'\n        ELSE 'Belum Menikah'\n    END AS status_pernikahan\nFROM pegawai;` },
+          { no: '4', tag: 'CASE WHEN', q: "Kategori Gaji: 'Rendah' (< 5jt), 'Sedang' (>= 5jt dan < 8jt), 'Tinggi' (>= 8jt).", sql: `SELECT nama, gaji_pokok,\n    CASE\n        WHEN gaji_pokok < 5000000 THEN 'Rendah'\n        WHEN gaji_pokok >= 5000000 AND gaji_pokok < 8000000 THEN 'Sedang'\n        WHEN gaji_pokok >= 8000000 THEN 'Tinggi'\n    END AS kategori_gaji\nFROM pegawai;` },
+          { no: '5', tag: 'CASE • IN', q: "Tandai Pegawai Inti: 'Ya' jika status_karyawan = 'Tetap' dan jabatan IN ('manajer', 'direktur'), selainnya 'Tidak'.", sql: `SELECT nama, status_karyawan, jabatan,\n    CASE\n        WHEN status_karyawan = 'Tetap' AND jabatan IN ('manajer', 'direktur') THEN 'Ya'\n        ELSE 'Tidak'\n    END AS pegawai_inti\nFROM pegawai;` },
+          { no: '6', tag: 'CASE WHEN', q: "Kelompok Usia (asumsi tahun 2025): 'Muda' (< 30), 'Dewasa' (>= 30 dan < 50), 'Senior' (>= 50).", sql: `SELECT nama, tanggal_lahir,\n    CASE\n        WHEN (2025 - YEAR(tanggal_lahir)) < 30 THEN 'Muda'\n        WHEN (2025 - YEAR(tanggal_lahir)) >= 30 AND (2025 - YEAR(tanggal_lahir)) < 50 THEN 'Dewasa'\n        ELSE 'Senior'\n    END AS kelompok_usia\nFROM pegawai;` },
+          { no: '7', tag: 'CASE • IN', q: "Klasifikasi Kota Asal: 'Sumatera Utara Inti' (Medan, Siantar, Tebing Tinggi) dan 'Sumatera Luar Inti' (Langsa, Sibolga).", sql: `SELECT nama, kota,\n    CASE\n        WHEN kota IN ('Medan', 'Siantar', 'Tebing Tinggi') THEN 'Sumatera Utara Inti'\n        WHEN kota IN ('Langsa', 'Sibolga') THEN 'Sumatera Luar Inti'\n        ELSE 'Lainnya'\n    END AS wilayah\nFROM pegawai;` },
+          { no: '8', tag: 'CASE WHEN', q: "Label Jenis Kelamin Lengkap: 'Laki-laki' jika 1, 'Perempuan' jika 0.", sql: `SELECT nama, jenis_kelamin,\n    CASE\n        WHEN jenis_kelamin = 1 THEN 'Laki-laki'\n        ELSE 'Perempuan'\n    END AS jenis_kelamin_lengkap\nFROM pegawai;` },
+          { no: '9', tag: 'CASE WHEN', q: "Indikator Masa Kerja (tahun 2025): 'Baru' (< 2 th), 'Berpengalaman' (>= 2 dan < 10 th), 'Senior' (>= 10 th).", sql: `SELECT nama, tanggal_masuk,\n    CASE\n        WHEN (2025 - YEAR(tanggal_masuk)) < 2 THEN 'Baru'\n        WHEN (2025 - YEAR(tanggal_masuk)) >= 2 AND (2025 - YEAR(tanggal_masuk)) < 10 THEN 'Berpengalaman'\n        ELSE 'Senior'\n    END AS masa_kerja_kategori\nFROM pegawai;` },
+          { no: '10', tag: 'CASE • Validasi', q: "Klasifikasi Risiko Data: 'Perlu Verifikasi' jika (menikah = 0 dan anak > 0) atau (golongan = 4 dan jabatan = 'staf'), selainnya 'Valid'.", sql: `SELECT nama, menikah, anak, golongan, jabatan,\n    CASE\n        WHEN (menikah = 0 AND anak > 0) OR (golongan = 4 AND jabatan = 'staf') THEN 'Perlu Verifikasi'\n        ELSE 'Valid'\n    END AS validasi_data\nFROM pegawai;` }
+        ]
+      },
+      {
+        id: 'latihan-9',
+        badge: 'Latihan 9 & Hal 5',
+        title: 'Relasi Tabel & Integritas Referensial',
+        summary: 'Penerapan Foreign Key dan Referential Actions: NO ACTION, CASCADE, SET NULL, dan SET DEFAULT saat data induk dihapus.',
+        items: [
+          {
+            no: 'Hal 5',
+            tag: 'Foreign Key • Uji',
+            q: "CREATE tabel jurusan & mahasiswa, lalu uji INSERT M004 dengan id_jurusan = 'J99' (apa yang terjadi?) dan selanjutnya 'J03'.",
+            sql: `CREATE TABLE jurusan (
+    id_jurusan CHAR(3) PRIMARY KEY,
+    nama_jurusan VARCHAR(30) NOT NULL
+);
+
+CREATE TABLE mahasiswa (
+    id_mahasiswa CHAR(4) PRIMARY KEY,
+    nama_mahasiswa VARCHAR(50) NOT NULL,
+    id_jurusan CHAR(3),
+    CONSTRAINT fk_mhs_jurusan FOREIGN KEY (id_jurusan) REFERENCES jurusan(id_jurusan)
+);
+
+INSERT INTO jurusan VALUES ('J01', 'Teknik Informatika'), ('J02', 'Manajemen'), ('J03', 'Akuntansi');
+INSERT INTO mahasiswa VALUES ('M001', 'Andi Pratama', 'J01'), ('M002', 'Siti Rahayu', 'J02'), ('M003', 'Budi Santoso', 'J01');
+
+-- Uji 1 (GAGAL / ERROR FK):
+INSERT INTO mahasiswa VALUES ('M004', 'Dewi Lestari', 'J99');
+
+-- Uji 2 (BERHASIL):
+INSERT INTO mahasiswa VALUES ('M004', 'Dewi Lestari', 'J03');`,
+            note: "Saat INSERT M004 dengan id_jurusan = 'J99', database menolak dengan error Foreign Key Constraint karena 'J99' tidak ada di tabel induk jurusan. Saat diganti 'J03', INSERT berhasil."
+          },
+          {
+            no: '1–2',
+            tag: 'DDL • DROP & CREATE',
+            q: 'Hapus tabel jika tersedia (berurutan dari anak ke induk), lalu buat tabel induk kategori_produk dan isi datanya.',
+            sql: `DROP TABLE IF EXISTS produk_cascade;
+DROP TABLE IF EXISTS produk_setnull;
+DROP TABLE IF EXISTS produk_setdefault;
+DROP TABLE IF EXISTS produk_noaction;
+DROP TABLE IF EXISTS kategori_produk;
+
+CREATE TABLE kategori_produk (
+    id_kategori CHAR(3) PRIMARY KEY,
+    nama_kategori VARCHAR(30) NOT NULL
+);
+
+INSERT INTO kategori_produk VALUES
+('ELE', 'Elektronik'),
+('MKN', 'Makanan'),
+('ATK', 'Alat Tulis'),
+('BTK', 'Buku');`
+          },
+          {
+            no: '3',
+            tag: 'Referential Actions',
+            q: "Buat 4 tabel anak: produk_noaction, produk_cascade (ON DELETE CASCADE), produk_setnull (ON DELETE SET NULL), produk_setdefault (ON DELETE SET DEFAULT 'ELE').",
+            sql: `CREATE TABLE produk_noaction (
+    id INT PRIMARY KEY, nama VARCHAR(50), id_kategori CHAR(3),
+    FOREIGN KEY (id_kategori) REFERENCES kategori_produk(id_kategori) ON DELETE NO ACTION
+);
+CREATE TABLE produk_cascade (
+    id INT PRIMARY KEY, nama VARCHAR(50), id_kategori CHAR(3),
+    FOREIGN KEY (id_kategori) REFERENCES kategori_produk(id_kategori) ON DELETE CASCADE
+);
+CREATE TABLE produk_setnull (
+    id INT PRIMARY KEY, nama VARCHAR(50), id_kategori CHAR(3),
+    FOREIGN KEY (id_kategori) REFERENCES kategori_produk(id_kategori) ON DELETE SET NULL
+);
+CREATE TABLE produk_setdefault (
+    id INT PRIMARY KEY, nama VARCHAR(50), id_kategori CHAR(3) DEFAULT 'ELE',
+    FOREIGN KEY (id_kategori) REFERENCES kategori_produk(id_kategori) ON DELETE SET DEFAULT
+);
+
+INSERT INTO produk_noaction   VALUES (1, 'Laptop', 'ELE');
+INSERT INTO produk_cascade    VALUES (2, 'Snack',  'MKN');
+INSERT INTO produk_setnull    VALUES (3, 'Pulpen', 'ATK');
+INSERT INTO produk_setdefault VALUES (4, 'Novel',  'BTK');`
+          },
+          {
+            no: '4',
+            tag: 'Uji DELETE • Observasi',
+            q: "Uji DELETE 'ELE' (NO ACTION), 'MKN' (CASCADE), 'ATK' (SET NULL), dan 'BTK' (SET DEFAULT) lalu amati perubahannya.",
+            sql: `-- a. NO ACTION (ERROR / Ditolak)
+DELETE FROM kategori_produk WHERE id_kategori = 'ELE';
+
+-- b. CASCADE (Baris id=2 'Snack' ikut terhapus)
+DELETE FROM kategori_produk WHERE id_kategori = 'MKN';
+
+-- c. SET NULL (Kolom id_kategori id=3 'Pulpen' menjadi NULL)
+DELETE FROM kategori_produk WHERE id_kategori = 'ATK';
+
+-- d. SET DEFAULT (Kolom id_kategori id=4 'Novel' berubah menjadi 'ELE')
+DELETE FROM kategori_produk WHERE id_kategori = 'BTK';`,
+            note: "a) 'ELE' ditolak karena masih direferensikan. b) 'MKN' terhapus dan baris 'Snack' ikut terhapus otomatis. c) 'ATK' terhapus dan id_kategori 'Pulpen' menjadi NULL. d) 'BTK' terhapus dan id_kategori 'Novel' otomatis berubah ke nilai default 'ELE'."
+          }
+        ]
+      },
+      {
+        id: 'latihan-10',
+        badge: 'Latihan 10',
+        title: 'JOIN Tabel & Diagram Venn',
+        summary: 'Penggabungan tabel mahasiswa dan jurusan menggunakan INNER JOIN, serta deteksi data tidak cocok menggunakan LEFT JOIN.',
+        hasVenn: true,
+        items: [
+          { no: '1', tag: 'DDL • CREATE', q: 'CREATE tabel mahasiswa (id_mahasiswa char(3) PK, nama_mahasiswa char(20) NOT NULL, id_jurusan char(3) FK) dan tabel jurusan (id_jurusan char(3) PK, nama_jurusan varchar(20) NOT NULL).', sql: `CREATE TABLE jurusan (\n    id_jurusan CHAR(3) PRIMARY KEY,\n    nama_jurusan VARCHAR(20) NOT NULL\n);\n\nCREATE TABLE mahasiswa (\n    id_mahasiswa CHAR(3) PRIMARY KEY,\n    nama_mahasiswa CHAR(20) NOT NULL,\n    id_jurusan CHAR(3)\n    -- Jika ingin uji J99 di soal 4, nonaktifkan/hapus FK sementara:\n    -- CONSTRAINT fk_mhs_jur FOREIGN KEY (id_jurusan) REFERENCES jurusan(id_jurusan)\n);` },
+          { no: '2', tag: 'DML • INSERT', q: 'Input data awal ke tabel mahasiswa (M001–M003) dan tabel jurusan (J01–J02).', sql: `INSERT INTO jurusan VALUES ('J01', 'Teknik Informatika'), ('J02', 'Manajemen');\n\nINSERT INTO mahasiswa VALUES\n('M001', 'Andi Pratama', 'J01'),\n('M002', 'Siti Rahayu',  'J02'),\n('M003', 'Budi Santoso', 'J01');` },
+          { no: '3', tag: 'INNER JOIN', q: 'Pergunakan INNER JOIN untuk menampilkan nama_mahasiswa dan nama_jurusan.', sql: `SELECT m.nama_mahasiswa, j.nama_jurusan\nFROM mahasiswa m\nINNER JOIN jurusan j ON m.id_jurusan = j.id_jurusan;` },
+          { no: '4', tag: 'DML • INSERT', q: "Tambahkan record M004 ('Dewi Lestari', 'J99') ke tabel mahasiswa.", sql: `INSERT INTO mahasiswa VALUES ('M004', 'Dewi Lestari', 'J99');` },
+          {
+            no: '5',
+            tag: 'INNER & LEFT JOIN',
+            q: 'Jalankan INNER JOIN lagi (apa yang terjadi pada Dewi Lestari?), lalu gunakan LEFT JOIN untuk mengidentifikasi mahasiswa tanpa jurusan valid.',
+            sql: `-- INNER JOIN (Dewi Lestari tidak muncul)\nSELECT m.nama_mahasiswa, j.nama_jurusan\nFROM mahasiswa m\nINNER JOIN jurusan j ON m.id_jurusan = j.id_jurusan;\n\n-- LEFT JOIN untuk deteksi jurusan tidak valid\nSELECT m.id_mahasiswa, m.nama_mahasiswa, m.id_jurusan\nFROM mahasiswa m\nLEFT JOIN jurusan j ON m.id_jurusan = j.id_jurusan\nWHERE j.id_jurusan IS NULL;`,
+            note: "Dewi Lestari (J99) tidak muncul pada INNER JOIN karena 'J99' tidak memiliki pasangan di tabel jurusan."
+          },
+          {
+            no: '6',
+            tag: 'Analisis • JOIN',
+            q: "Mengapa INNER JOIN tidak menampilkan mahasiswa dengan id_jurusan = 'J99'? Apa risiko bisnis jika laporan 'jumlah mahasiswa per jurusan' memakai INNER JOIN pada data tidak konsisten?",
+            sql: `-- Gunakan LEFT JOIN atau perbaiki integritas Foreign Key untuk audit data`,
+            note: "INNER JOIN hanya mengembalikan baris yang nilai kuncinya cocok di kedua tabel. Risiko bisnisnya adalah under-reporting (total mahasiswa di laporan lebih kecil dari realita) karena data orphan/anomali tersembunyi tanpa peringatan."
+          },
+          {
+            no: '7',
+            tag: 'Visual • Diagram Venn',
+            q: 'Gambar diagram Venn: Lingkaran A (semua mahasiswa, 4 orang termasuk Dewi J99), Lingkaran B (2 jurusan valid), arsir area yang ditampilkan oleh INNER JOIN.',
+            sql: `-- Area yang diarsir adalah irisan (A ∩ B):\n-- Andi Pratama (J01), Siti Rahayu (J02), Budi Santoso (J01)\n-- Dewi Lestari (J99) berada di luar irisan.`,
+            note: 'Lihat ilustrasi Diagram Venn interaktif tepat di atas kartu soal Latihan 10.'
+          }
+        ]
+      },
+      {
+        id: 'latihan-11',
+        badge: 'Latihan 11',
+        title: 'Subquery Sederhana dan VIEW',
+        summary: 'Penerapan Scalar Subquery, Multi-Row Subquery (IN, ANY, ALL), inline view (FROM), serta CREATE/ALTER VIEW.',
+        items: [
+          {
+            no: '1–2',
+            tag: 'DDL & Seed Data',
+            q: 'Buat tabel mahasiswa & jurusan lalu isikan 10 record mahasiswa (M001–M010) dan 3 record jurusan (J01–J03).',
+            sql: `CREATE TABLE jurusan (
+    id_jurusan CHAR(3) PRIMARY KEY,
+    nama_jurusan VARCHAR(30)
+);
+
+CREATE TABLE mahasiswa (
+    id_mhs CHAR(5) PRIMARY KEY,
+    nama_mahasiswa VARCHAR(50),
+    id_jurusan CHAR(3),
+    ipk DECIMAL(3,2),
+    FOREIGN KEY (id_jurusan) REFERENCES jurusan(id_jurusan)
+);
+
+INSERT INTO jurusan VALUES
+('J01', 'Teknik Informatika'),
+('J02', 'Manajemen'),
+('J03', 'Akuntansi');
+
+INSERT INTO mahasiswa VALUES
+('M001', 'Andi Pratama',  'J01', 3.80),
+('M002', 'Siti Rahayu',   'J02', 3.20),
+('M003', 'Budi Santoso',  'J01', 2.90),
+('M004', 'Dewi Lestari',  'J03', 3.50),
+('M005', 'Rina Agustina', 'J02', 2.70),
+('M006', 'Ahmad Fauzi',   'J01', 3.60),
+('M007', 'Lina Marlina',  'J03', 3.10),
+('M008', 'Doni Setiawan', 'J02', 2.80),
+('M009', 'Maya Sari',     'J01', 3.90),
+('M010', 'Eko Prasetyo',  'J03', 2.60);`
+          },
+          { no: '3', tag: 'Subquery • IN', q: 'Tampilkan mahasiswa dari jurusan yang namanya mengandung kata "Informatika".', sql: `SELECT *\nFROM mahasiswa\nWHERE id_jurusan IN (\n    SELECT id_jurusan FROM jurusan WHERE nama_jurusan LIKE '%Informatika%'\n);` },
+          { no: '4', tag: 'VIEW', q: 'Buat VIEW dengan nama vw_Mahasiswa_IPK_Tinggi untuk mahasiswa dengan IPK >= 3.5.', sql: `CREATE VIEW vw_Mahasiswa_IPK_Tinggi AS\nSELECT * FROM mahasiswa\nWHERE ipk >= 3.5;` },
+          { no: '5', tag: 'VIEW • Agregasi', q: 'Buat VIEW untuk menghitung jumlah mahasiswa IPK tinggi per jurusan.', sql: `CREATE VIEW vw_Jumlah_IPK_Tinggi_Per_Jurusan AS\nSELECT j.nama_jurusan, COUNT(m.id_mhs) AS jumlah_mahasiswa\nFROM jurusan j\nLEFT JOIN mahasiswa m ON j.id_jurusan = m.id_jurusan AND m.ipk >= 3.5\nGROUP BY j.id_jurusan, j.nama_jurusan;` },
+          { no: '6', tag: 'VIEW • Subquery', q: 'Buat VIEW yang mengintegrasikan mahasiswa yang IPK-nya di atas rata-rata jurusannya.', sql: `CREATE VIEW vw_Mhs_Diatas_Rata_Jurusan AS\nSELECT m.*\nFROM mahasiswa m\nWHERE m.ipk > (\n    SELECT AVG(m2.ipk)\n    FROM mahasiswa m2\n    WHERE m2.id_jurusan = m.id_jurusan\n);` },
+          { no: '7', tag: 'Scalar Subquery', q: 'Tampilkan nama dan IPK mahasiswa yang IPK-nya lebih tinggi dari rata-rata IPK seluruh mahasiswa.', sql: `SELECT nama_mahasiswa, ipk\nFROM mahasiswa\nWHERE ipk > (SELECT AVG(ipk) FROM mahasiswa);` },
+          { no: '8', tag: 'Multi-Row • IN', q: 'Tampilkan nama mahasiswa dari jurusan Teknik Informatika atau Akuntansi, tanpa menulis kode jurusan secara harfiah.', sql: `SELECT nama_mahasiswa\nFROM mahasiswa\nWHERE id_jurusan IN (\n    SELECT id_jurusan FROM jurusan\n    WHERE nama_jurusan IN ('Teknik Informatika', 'Akuntansi')\n);` },
+          { no: '9', tag: 'Multi-Row • ALL', q: 'Tampilkan nama mahasiswa yang IPK-nya lebih tinggi dari semua mahasiswa di jurusan Manajemen.', sql: `SELECT nama_mahasiswa\nFROM mahasiswa\nWHERE ipk > ALL (\n    SELECT m.ipk\n    FROM mahasiswa m\n    INNER JOIN jurusan j ON m.id_jurusan = j.id_jurusan\n    WHERE j.nama_jurusan = 'Manajemen'\n);` },
+          { no: '10', tag: 'Multi-Row • ANY', q: 'Tampilkan nama mahasiswa yang IPK-nya lebih rendah dari salah satu mahasiswa di jurusan Teknik Informatika.', sql: `SELECT nama_mahasiswa\nFROM mahasiswa\nWHERE ipk < ANY (\n    SELECT m.ipk\n    FROM mahasiswa m\n    INNER JOIN jurusan j ON m.id_jurusan = j.id_jurusan\n    WHERE j.nama_jurusan = 'Teknik Informatika'\n);` },
+          { no: '11', tag: 'VIEW', q: 'Buat VIEW vw_Mahasiswa_Jurusan yang menampilkan: nama_mahasiswa, nama_jurusan, ipk.', sql: `CREATE VIEW vw_Mahasiswa_Jurusan AS\nSELECT m.nama_mahasiswa, j.nama_jurusan, m.ipk\nFROM mahasiswa m\nINNER JOIN jurusan j ON m.id_jurusan = j.id_jurusan;` },
+          { no: '12', tag: 'ALTER VIEW', q: 'Buat/ubah VIEW vw_Mahasiswa_Jurusan untuk menampilkan semua mahasiswa dari jurusan Teknik Informatika.', sql: `ALTER VIEW vw_Mahasiswa_Jurusan AS\nSELECT m.nama_mahasiswa, j.nama_jurusan, m.ipk\nFROM mahasiswa m\nINNER JOIN jurusan j ON m.id_jurusan = j.id_jurusan\nWHERE j.nama_jurusan = 'Teknik Informatika';` },
+          { no: '13', tag: 'VIEW • Subquery', q: 'Buat query yang menampilkan mahasiswa dengan IPK di atas rata-rata IPK jurusannya dengan menggunakan vw_Mahasiswa_Jurusan.', sql: `SELECT v1.nama_mahasiswa, v1.nama_jurusan, v1.ipk\nFROM vw_Mahasiswa_Jurusan v1\nWHERE v1.ipk > (\n    SELECT AVG(v2.ipk)\n    FROM vw_Mahasiswa_Jurusan v2\n    WHERE v2.nama_jurusan = v1.nama_jurusan\n);` },
+          { no: '14', tag: 'ALTER VIEW • CASE', q: "Ubah VIEW vw_Mahasiswa_Jurusan agar juga menampilkan kolom predikat: 'Cumlaude' jika IPK >= 3.5, 'Lainnya' jika tidak (gunakan ALTER VIEW).", sql: `ALTER VIEW vw_Mahasiswa_Jurusan AS\nSELECT\n    m.nama_mahasiswa,\n    j.nama_jurusan,\n    m.ipk,\n    CASE WHEN m.ipk >= 3.5 THEN 'Cumlaude' ELSE 'Lainnya' END AS predikat\nFROM mahasiswa m\nINNER JOIN jurusan j ON m.id_jurusan = j.id_jurusan;` },
+          { no: '15', tag: 'Subquery di FROM', q: 'Tulis query yang menggunakan subquery di klausa FROM untuk menampilkan rata-rata IPK per jurusan, lalu urutkan dari tertinggi ke terendah.', sql: `SELECT t.nama_jurusan, t.rata_rata_ipk\nFROM (\n    SELECT j.nama_jurusan, AVG(m.ipk) AS rata_rata_ipk\n    FROM jurusan j\n    LEFT JOIN mahasiswa m ON j.id_jurusan = m.id_jurusan\n    GROUP BY j.id_jurusan, j.nama_jurusan\n) AS t\nORDER BY t.rata_rata_ipk DESC;` },
+          { no: '16', tag: 'VIEW • Statistik', q: 'Buat VIEW bernama vw_Jurusan_Statistik (nama_jurusan, jumlah_mahasiswa, rata_rata_ipk), lalu tampilkan jurusan yang rata-rata IPK-nya di atas 3.0.', sql: `CREATE VIEW vw_Jurusan_Statistik AS\nSELECT\n    j.nama_jurusan,\n    COUNT(m.id_mhs) AS jumlah_mahasiswa,\n    AVG(m.ipk) AS rata_rata_ipk\nFROM jurusan j\nLEFT JOIN mahasiswa m ON j.id_jurusan = m.id_jurusan\nGROUP BY j.id_jurusan, j.nama_jurusan;\n\nSELECT * FROM vw_Jurusan_Statistik\nWHERE rata_rata_ipk > 3.0;` }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // SYNTAX HIGHLIGHTING SEDERHANA UNTUK SQL
+    // =========================================================================
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightSQL(code) {
+      let html = escapeHtml(code);
+      // Komentar
+      html = html.replace(/(--[^\n]*)/g, '<span class="sql-com">$1</span>');
+      // String literal
+      html = html.replace(/('(?:''|[^'])*')/g, '<span class="sql-str">$1</span>');
+      // Keyword
+      const kw = /\b(SELECT|FROM|WHERE|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|ALTER|DROP|TABLE|VIEW|AS|ON|INNER|LEFT|RIGHT|FULL|OUTER|JOIN|GROUP BY|HAVING|ORDER BY|ASC|DESC|AND|OR|NOT|IN|IS|NULL|BETWEEN|LIKE|CASE|WHEN|THEN|ELSE|END|DISTINCT|PRIMARY KEY|FOREIGN KEY|REFERENCES|CONSTRAINT|DEFAULT|NO ACTION|CASCADE|BEGIN|TRAN|START|TRANSACTION|ROLLBACK|EXISTS|IF|TOP|ALL|ANY|UNION)\b/gi;
+      html = html.replace(kw, '<span class="sql-kw">$1</span>');
+      // Fungsi agregat / date
+      const fn = /\b(COUNT|SUM|AVG|MIN|MAX|YEAR)\b(?=\s*\()/gi;
+      html = html.replace(fn, '<span class="sql-fn">$1</span>');
+      return html;
+    }
+
+    // =========================================================================
+    // KOMPONEN DIAGRAM VENN INTERAKTIF (LATIHAN 10)
+    // =========================================================================
+    let vennMode = 'inner';
+    function getVennHTML() {
+      return `
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+            <div>
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">Diagram Venn Interaktif — Latihan 10</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Pilih jenis JOIN untuk melihat area yang diarsir (Lingkaran A: 4 Mahasiswa, Lingkaran B: 2 Jurusan valid).</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setVenn('inner')" id="vbtn-inner" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">INNER JOIN</button>
+              <button onclick="setVenn('left')" id="vbtn-left" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">LEFT JOIN</button>
+              <button onclick="setVenn('diff')" id="vbtn-diff" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">Hanya J99 (NULL)</button>
+            </div>
+          </div>
+          <div class="flex flex-col md:flex-row items-center justify-center gap-6">
+            <svg viewBox="0 0 420 210" class="w-full max-w-md h-auto">
+              <defs>
+                <clipPath id="clipA"><circle cx="155" cy="105" r="80"/></clipPath>
+                <clipPath id="clipB"><circle cx="265" cy="105" r="80"/></clipPath>
+              </defs>
+              <!-- Lingkaran A -->
+              <circle id="venn-a" cx="155" cy="105" r="80" fill="rgba(99,102,241,0.10)" stroke="#6366f1" stroke-width="2.5"/>
+              <!-- Lingkaran B -->
+              <circle id="venn-b" cx="265" cy="105" r="80" fill="rgba(168,85,247,0.08)" stroke="#a855f7" stroke-width="2.5"/>
+              <!-- Irisan A ∩ B -->
+              <circle id="venn-ab" cx="265" cy="105" r="80" clip-path="url(#clipA)" fill="rgba(99,102,241,0.45)"/>
+              <!-- Label -->
+              <text x="115" y="45" font-size="12" font-weight="700" class="fill-indigo-700 dark:fill-indigo-300">A: Mahasiswa (4)</text>
+              <text x="235" y="45" font-size="12" font-weight="700" class="fill-purple-700 dark:fill-purple-300">B: Jurusan (2)</text>
+              <text x="112" y="102" font-size="11" font-weight="600" text-anchor="middle" class="fill-slate-800 dark:fill-slate-100">Dewi</text>
+              <text x="112" y="117" font-size="10" text-anchor="middle" class="fill-rose-600 dark:fill-rose-400">(J99)</text>
+              <text x="210" y="96" font-size="10" font-weight="700" text-anchor="middle" class="fill-white">A ∩ B</text>
+              <text x="210" y="111" font-size="9.5" text-anchor="middle" class="fill-white">M001, M002</text>
+              <text x="210" y="123" font-size="9.5" text-anchor="middle" class="fill-white">M003</text>
+              <text x="305" y="102" font-size="10" text-anchor="middle" class="fill-slate-600 dark:fill-slate-300">J01, J02</text>
+              <text x="305" y="116" font-size="9.5" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400">(valid)</text>
+            </svg>
+            <div id="venn-desc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-xs space-y-1.5">
+              <p class="font-bold text-indigo-600 dark:text-indigo-400">INNER JOIN (A ∩ B)</p>
+              <p>Hanya menampilkan baris yang cocok di kedua tabel: <strong>Andi (J01)</strong>, <strong>Siti (J02)</strong>, dan <strong>Budi (J01)</strong>. <strong>Dewi (J99)</strong> tidak ikut tampil.</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setVenn(mode) {
+      vennMode = mode;
+      const a = document.getElementById('venn-a');
+      const b = document.getElementById('venn-b');
+      const ab = document.getElementById('venn-ab');
+      const desc = document.getElementById('venn-desc');
+      if (!a || !b || !ab || !desc) return;
+
+      ['inner', 'left', 'diff'].forEach(m => {
+        const btn = document.getElementById('vbtn-' + m);
+        if (btn) {
+          btn.className = m === mode
+            ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition'
+            : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition';
+        }
+      });
+
+      if (mode === 'inner') {
+        a.setAttribute('fill', 'rgba(99,102,241,0.08)');
+        b.setAttribute('fill', 'rgba(168,85,247,0.06)');
+        ab.setAttribute('fill', 'rgba(99,102,241,0.55)');
+        desc.innerHTML = `<p class="font-bold text-indigo-600 dark:text-indigo-400">INNER JOIN (A ∩ B)</p><p>Hanya menampilkan baris yang cocok di kedua tabel: <strong>Andi (J01)</strong>, <strong>Siti (J02)</strong>, dan <strong>Budi (J01)</strong>. <strong>Dewi (J99)</strong> tidak ikut tampil.</p>`;
+      } else if (mode === 'left') {
+        a.setAttribute('fill', 'rgba(99,102,241,0.45)');
+        b.setAttribute('fill', 'rgba(168,85,247,0.06)');
+        ab.setAttribute('fill', 'rgba(99,102,241,0.55)');
+        desc.innerHTML = `<p class="font-bold text-indigo-600 dark:text-indigo-400">LEFT JOIN (Semua A + cocok B)</p><p>Menampilkan seluruh 4 mahasiswa. <strong>Dewi (J99)</strong> tetap muncul dengan kolom <code>nama_jurusan = NULL</code>.</p>`;
+      } else {
+        a.setAttribute('fill', 'rgba(244,63,94,0.35)');
+        b.setAttribute('fill', 'rgba(168,85,247,0.06)');
+        ab.setAttribute('fill', 'rgba(148,163,184,0.18)');
+        desc.innerHTML = `<p class="font-bold text-rose-600 dark:text-rose-400">LEFT JOIN ... WHERE j.id_jurusan IS NULL</p><p>Digunakan untuk mendeteksi data tidak konsisten. Hanya menampilkan <strong>Dewi Lestari (J99)</strong>.</p>`;
+      }
+    }
+
+    // =========================================================================
+    // RENDER SIDEBAR, FILTER & KONTEN
+    // =========================================================================
+    function init() {
+      const totalSoal = CHAPTERS.reduce((acc, c) => acc + c.items.length, 0);
+      document.getElementById('stat-bab').textContent = CHAPTERS.length;
+      document.getElementById('stat-soal').textContent = totalSoal;
+
+      const nav = document.getElementById('sidebar-nav');
+      const select = document.getElementById('chapter-filter');
+
+      CHAPTERS.forEach(c => {
+        const a = document.createElement('a');
+        a.href = '#' + c.id;
+        a.onclick = () => toggleSidebar(false);
+        a.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-700 dark:hover:text-indigo-300 font-medium transition';
+        a.innerHTML = `<span class="truncate">${c.badge}</span><span class="text-[11px] px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">${c.items.length}</span>`;
+        nav.appendChild(a);
+
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = `${c.badge} — ${c.title}`;
+        select.appendChild(opt);
+      });
+
+      renderContent();
+    }
+
+    function renderContent() {
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const filter = document.getElementById('chapter-filter').value;
+      const container = document.getElementById('content-container');
+      container.innerHTML = '';
+
+      let matchedCount = 0;
+
+      CHAPTERS.forEach(ch => {
+        if (filter !== 'all' && filter !== ch.id) return;
+
+        const filteredItems = ch.items.filter(it => {
+          if (!query) return true;
+          return (
+            it.q.toLowerCase().includes(query) ||
+            it.sql.toLowerCase().includes(query) ||
+            it.tag.toLowerCase().includes(query) ||
+            (it.note && it.note.toLowerCase().includes(query)) ||
+            ch.title.toLowerCase().includes(query) ||
+            ch.badge.toLowerCase().includes(query)
+          );
+        });
+
+        if (filteredItems.length === 0) return;
+        matchedCount += filteredItems.length;
+
+        const section = document.createElement('section');
+        section.id = ch.id;
+        section.className = 'scroll-mt-24 space-y-4';
+
+        let cardsHTML = filteredItems.map((it, idx) => {
+          const copyId = `${ch.id}-sql-${idx}`;
+          window.__sqlStore = window.__sqlStore || {};
+          window.__sqlStore[copyId] = it.sql;
+
+          return `
+            <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md transition">
+              <div class="p-4 sm:p-5 space-y-3">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div class="flex items-start gap-3 min-w-0">
+                    <span class="shrink-0 inline-flex items-center justify-center min-w-[2.25rem] h-8 px-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold text-xs">${it.no}</span>
+                    <div class="space-y-1 min-w-0">
+                      <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${it.tag}</span>
+                      <h4 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white leading-snug">${escapeHtml(it.q)}</h4>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Blok Kode SQL -->
+                <div class="relative rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 overflow-hidden">
+                  <div class="flex items-center justify-between px-3 py-1.5 bg-slate-100/80 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">SQL</span>
+                    <button onclick="copySQL('${copyId}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950 hover:text-indigo-600 dark:hover:text-indigo-300 transition">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                      </svg>
+                      Salin SQL
+                    </button>
+                  </div>
+                  <pre class="p-3.5 text-xs sm:text-[13px] font-mono overflow-x-auto leading-relaxed"><code>${highlightSQL(it.sql)}</code></pre>
+                </div>
+
+                ${it.note ? `
+                  <div class="rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900/50 px-3.5 py-2.5 text-xs sm:text-sm text-amber-900 dark:text-amber-200 flex gap-2">
+                    <svg class="w-4 h-4 text-amber-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span><strong>Penjelasan:</strong> ${escapeHtml(it.note)}</span>
+                  </div>
+                ` : ''}
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        section.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${ch.badge}</span>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">${ch.title}</h3>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">${ch.summary}</p>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">${filteredItems.length} soal</span>
+          </div>
+          ${ch.hasVenn ? getVennHTML() : ''}
+          <div class="space-y-3">${cardsHTML}</div>
+        `;
+
+        container.appendChild(section);
+      });
+
+      if (matchedCount === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center space-y-2">
+            <p class="text-lg font-bold text-slate-700 dark:text-slate-200">Tidak ada soal yang cocok</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Coba kata kunci lain atau pilih "Semua Bab / Latihan".</p>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // COPY TO CLIPBOARD (AMAN UNTUK IFRAME), TOAST, DOWNLOAD .SQL, THEME, DRAWER
+    // =========================================================================
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2200);
+    }
+
+    function copySQL(id) {
+      const text = (window.__sqlStore && window.__sqlStore[id]) || '';
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('SQL berhasil disalin ke clipboard!');
+      } catch (e) {
+        showToast('Gagal menyalin SQL.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadAllSQL() {
+      let out = `-- ==========================================================\n`;
+      out += `-- IMPROVE CLASS — KUNCI JAWABAN MODUL SQL (LATIHAN 3–11)\n`;
+      out += `-- Made by Sujato Andika Nanda\n`;
+      out += `-- ==========================================================\n\n`;
+
+      CHAPTERS.forEach(ch => {
+        out += `-- ----------------------------------------------------------\n`;
+        out += `-- ${ch.badge.toUpperCase()}: ${ch.title}\n`;
+        out += `-- ----------------------------------------------------------\n\n`;
+        ch.items.forEach(it => {
+          out += `-- [${it.no}] ${it.q}\n`;
+          out += `${it.sql}\n\n`;
+        });
+      });
+
+      const blob = new Blob([out], { type: 'text/sql;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'IMPROVE_CLASS_SQL_Latihan_3_sd_11.sql';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File .sql berhasil diunduh!');
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      try {
+        localStorage.setItem('improve_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      } catch (e) {}
+    }
+
+    function toggleSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('drawer-overlay');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        ov.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        ov.classList.add('hidden');
+      }
+    }
+
+    // Load theme preference & init
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const saved = localStorage.getItem('improve_theme');
+        if (saved === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+      init();
+    });
+  </script>
+</body>
+</html>
